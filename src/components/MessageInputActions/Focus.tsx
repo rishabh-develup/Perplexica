@@ -5,6 +5,11 @@ import {
   Pencil,
   ScanEye,
   SwatchBook,
+  Briefcase,
+  MapPin,
+  Building,
+  Clock,
+  Target,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -52,6 +57,37 @@ const focusModes = [
     title: 'Reddit',
     description: 'Search for discussions and opinions',
     icon: <SiReddit className="h-5 w-auto mr-0.5" />,
+  },
+  // Job Search Modes
+  {
+    key: 'generalJobSearch',
+    title: 'Job Search',
+    description: 'Find jobs across all categories',
+    icon: <Briefcase size={20} />,
+  },
+  {
+    key: 'skillBasedSearch',
+    title: 'Skills Search',
+    description: 'Find jobs by technical skills',
+    icon: <Target size={20} />,
+  },
+  {
+    key: 'locationBasedSearch',
+    title: 'Location Jobs',
+    description: 'Find jobs in specific areas',
+    icon: <MapPin size={20} />,
+  },
+  {
+    key: 'companySearch',
+    title: 'Company Jobs',
+    description: 'Find jobs at specific companies',
+    icon: <Building size={20} />,
+  },
+  {
+    key: 'recentJobs',
+    title: 'Recent Jobs',
+    description: 'Find recently posted opportunities',
+    icon: <Clock size={20} />,
   },
 ];
 

@@ -10,7 +10,7 @@ import {
   getAvailableEmbeddingModelProviders,
 } from '@/lib/providers';
 import db from '@/lib/db';
-import { chats, messages as messagesSchema } from '@/lib/db/schema';
+import { chats, messages as messagesSchema, jobSearches } from '@/lib/db/schema';
 import { and, eq, gt } from 'drizzle-orm';
 import { getFileDetails } from '@/lib/utils/files';
 import { BaseChatModel } from '@langchain/core/language_models/chat_models';
@@ -178,6 +178,23 @@ const handleHistorySave = async (
         ),
       )
       .execute();
+  }
+
+  // Save job search if it's a job-related query
+  if (focusMode.includes('Job') || focusMode.includes('job') || focusMode.includes('Search')) {
+    try {
+      await db.insert(jobSearches).values({
+        searchId: crypto.randomBytes(7).toString('hex'),
+        query: message.content,
+        filters: JSON.stringify({}), // Will be populated after search
+        resultsCount: 0, // Will be updated after search
+        createdAt: new Date().toString(),
+        focusMode: focusMode,
+        userId: 'anonymous', // Replace with actual user ID if you have auth
+      });
+    } catch (error) {
+      console.error('Error saving job search:', error);
+    }
   }
 };
 

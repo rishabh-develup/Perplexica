@@ -26,3 +26,24 @@ export const chats = sqliteTable('chats', {
     .$type<File[]>()
     .default(sql`'[]'`),
 });
+
+// Job search tracking
+export const jobSearches = sqliteTable('job_searches', {
+  id: integer('id').primaryKey(),
+  searchId: text('searchId').notNull(),
+  query: text('query').notNull(),
+  filters: text('filters', { mode: 'json' }),
+  resultsCount: integer('resultsCount').notNull(),
+  createdAt: text('createdAt').notNull(),
+  focusMode: text('focusMode').notNull(),
+  userId: text('userId'), // optional user tracking
+});
+
+export const jobApplications = sqliteTable('job_applications', {
+  id: integer('id').primaryKey(),
+  jobId: text('jobId').notNull(),
+  userId: text('userId').notNull(),
+  status: text('status', { enum: ['applied', 'saved', 'viewed'] }),
+  appliedAt: text('appliedAt').notNull(),
+  metadata: text('metadata', { mode: 'json' }),
+});

@@ -2,7 +2,7 @@ services:
   searxng:
     image: docker.io/searxng/searxng:latest
     volumes:
-      - ./searxng:/etc/searxng:rw
+      - /Users/rishabh-gupta/Werbooz/code/develup/perplexica/searxng:/etc/searxng:rw
     ports:
       - 4000:8080
     networks:
@@ -17,6 +17,8 @@ services:
     environment:
       - SEARXNG_API_URL=http://searxng:8080
       - DATA_DIR=/home/perplexica
+      - QDRANT_URL=https://a7fd7812-20fa-4dc7-8bbe-1bb49534f7c7.us-east4-0.gcp.cloud.qdrant.io  # Add this
+      - QDRANT_API_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJhY2Nlc3MiOiJtIn0.NMd_Y0VPCCvqtPahwvOYMf_ePT8m7uXvi1dcH1OB578
     ports:
       - 3000:3000
     networks:

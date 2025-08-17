@@ -16,6 +16,14 @@ import {
   youtubeSearchResponsePrompt,
   youtubeSearchRetrieverPrompt,
 } from './youtubeSearch';
+import {
+  jobSearchQueryPrompt,
+  jobSearchResponsePrompt,
+  skillBasedSearchPrompt,
+  locationBasedSearchPrompt,
+  companySearchPrompt,
+  recentJobsPrompt,
+} from './jobSearchPrompts';
 
 export default {
   webSearchResponsePrompt,
@@ -29,4 +37,11 @@ export default {
   writingAssistantPrompt,
   youtubeSearchResponsePrompt,
   youtubeSearchRetrieverPrompt,
+  // Job search prompts
+  jobSearchQueryPrompt,
+  jobSearchResponsePrompt,
+  skillBasedSearchPrompt,
+  locationBasedSearchPrompt,
+  companySearchPrompt,
+  recentJobsPrompt,
 };
