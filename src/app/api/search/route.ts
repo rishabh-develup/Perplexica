@@ -105,6 +105,26 @@ export const POST = async (req: Request) => {
       ].model as Embeddings | undefined;
     }
 
+    // Force correct embedding for job search focus modes (3072-d)
+    const jobFocusModes = new Set([
+      'generalJobSearch',
+      'skillBasedSearch',
+      'locationBasedSearch',
+      'companySearch',
+      'recentJobs',
+    ]);
+    if (jobFocusModes.has(body.focusMode)) {
+      try {
+        const openaiProvider = embeddingModelProviders['openai'];
+        const largeEmb = openaiProvider?.['text-embedding-3-large']?.model;
+        if (largeEmb) {
+          embeddings = largeEmb;
+        }
+      } catch (_) {
+        // silently ignore and keep user-selected embedding
+      }
+    }
+
     if (!llm || !embeddings) {
       return Response.json(
         { message: 'Invalid model selected' },

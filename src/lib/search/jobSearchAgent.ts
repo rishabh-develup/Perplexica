@@ -68,14 +68,17 @@ export class JobSearchAgent {
       if (searchResults.jobs && searchResults.jobs.length > 0) {
         const safeJobData = searchResults.jobs.map(job => ({
           id: job.id || 'unknown',
-          title: job.payload?.title || 'Unknown Position',
-          company: job.payload?.company || 'Unknown Company',
-          location: job.payload?.location || 'Unknown Location',
+          title: job.payload?.job_id || 'Unknown Position', // Map from job_id
+          company: 'Unknown Company', // Not available in your schema
+          location: job.payload?.work_location || 'Unknown Location', // Map from work_location
           score: job.score || 0,
-          salary: job.payload?.salary,
-          jobType: job.payload?.jobType || 'Unknown Type',
-          remote: job.payload?.remote || false,
-          postedAt: job.payload?.postedAt || 'Unknown Date'
+          salary: job.payload?.min_salary && job.payload?.max_salary ? {
+            min: job.payload.min_salary,
+            max: job.payload.max_salary
+          } : undefined,
+          jobType: job.payload?.job_type || 'Unknown Type', // Map from job_type
+          remote: job.payload?.work_location?.toLowerCase().includes('remote') || false, // Determine from location
+          postedAt: job.payload?.start_date || 'Unknown Date' // Map from start_date
         }));
 
         emitter.emit('data', JSON.stringify({

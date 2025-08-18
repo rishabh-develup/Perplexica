@@ -14,18 +14,19 @@ interface JobResult {
   id: string;
   score: number;
   payload: {
-    title: string;
-    company: string;
-    location: string;
-    description: string;
-    requirements: string[];
-    skills: string[];
-    experience: string;
-    salary?: { min: number; max: number };
-    jobType: string;
-    remote: boolean;
-    postedAt: string;
-    applicationUrl?: string;
+    job_id: string;
+    job_type: string;
+    work_location: string;
+    min_salary?: number;
+    max_salary?: number;
+    min_experience?: number;
+    max_experience?: number;
+    min_age?: number;
+    max_age?: number;
+    gender?: string;
+    pay_type?: string;
+    start_date?: string;
+    expiry_date?: string;
     [key: string]: any; // for any additional metadata
   };
 }
@@ -40,7 +41,7 @@ export class JobSearchService {
       url: process.env.QDRANT_URL || 'http://localhost:6333',
       apiKey: process.env.QDRANT_API_KEY,
     });
-    this.collectionName = 'job_embeddings'; // your existing collection
+    this.collectionName = 'job_embeddings_v2'; // your existing collection
   }
 
   // Method to set the embedding model
@@ -109,9 +110,13 @@ export class JobSearchService {
         score_threshold: 0.3, // minimum similarity threshold
       };
       
-      console.log('Search request:', JSON.stringify(searchRequest, null, 2));
+      // console.log('Search request:', JSON.stringify(searchRequest, null, 2));
+
+      console.log('Search request -------->');
       
       const searchResults = await this.qdrantClient.search(this.collectionName, searchRequest);
+
+      console.log('Search results -------->', searchResults);
 
       // 4. Transform results
       const jobs = searchResults.map(result => ({
@@ -134,9 +139,10 @@ export class JobSearchService {
   private buildQdrantFilters(filters: JobFilters) {
     const conditions: any[] = [];
 
+    // Map to your actual Qdrant schema fields
     if (filters.location) {
       conditions.push({
-        key: 'location',
+        key: 'work_location', // Changed from 'location' to 'work_location'
         match: {
           text: {
             value: filters.location,
@@ -146,37 +152,39 @@ export class JobSearchService {
       });
     }
 
-    if (filters.skills && filters.skills.length > 0) {
-      const skillConditions = filters.skills.map(skill => ({
-        key: 'skills',
-        match: {
-          text: {
-            value: skill,
-            fuzzy: 1
-          }
-        }
-      }));
-      conditions.push({
-        should: skillConditions,
-        min_should: 1 // at least one skill should match
-      });
-    }
+    // Note: Your schema doesn't have 'skills' field, so commenting this out
+    // if (filters.skills && filters.skills.length > 0) {
+    //   const skillConditions = filters.skills.map(skill => ({
+    //     key: 'skills',
+    //     match: {
+    //       text: {
+    //         value: skill,
+    //         fuzzy: 1
+    //       }
+    //     }
+    //   }));
+    //   conditions.push({
+    //     should: skillConditions,
+    //     min_should: 1 // at least one skill should match
+    //   });
+    // }
 
+    // Map experience to your min_experience and max_experience fields
     if (filters.experience) {
-      conditions.push({
-        key: 'experience',
-        match: {
-          text: {
-            value: filters.experience
-          }
-        }
-      });
+      // You could parse experience level and map to numeric values
+      // For now, commenting out since your schema uses numeric experience
+      // conditions.push({
+      //   key: 'min_experience',
+      //   range: {
+      //     lte: someNumericValue
+      //   }
+      // });
     }
 
     if (filters.salary) {
       if (filters.salary.min !== undefined) {
         conditions.push({
-          key: 'salary.min',
+          key: 'min_salary', // Using your actual field name
           range: {
             gte: filters.salary.min
           }
@@ -184,7 +192,7 @@ export class JobSearchService {
       }
       if (filters.salary.max !== undefined) {
         conditions.push({
-          key: 'salary.max',
+          key: 'max_salary', // Using your actual field name
           range: {
             lte: filters.salary.max
           }
@@ -192,35 +200,37 @@ export class JobSearchService {
       }
     }
 
-    if (filters.company) {
-      conditions.push({
-        key: 'company',
-        match: {
-          text: {
-            value: filters.company,
-            fuzzy: 2
-          }
-        }
-      });
-    }
+    // Note: Your schema doesn't have 'company' field, so commenting out
+    // if (filters.company) {
+    //   conditions.push({
+    //     key: 'company',
+    //     match: {
+    //       text: {
+    //         value: filters.company,
+    //         fuzzy: 2
+    //       }
+    //     }
+    //   });
+    // }
 
     if (filters.jobType) {
       conditions.push({
-        key: 'jobType',
+        key: 'job_type', // Changed from 'jobType' to 'job_type'
         match: {
           value: filters.jobType
         }
       });
     }
 
-    if (filters.remote !== undefined) {
-      conditions.push({
-        key: 'remote',
-        match: {
-          value: filters.remote
-        }
-      });
-    }
+    // Note: Your schema doesn't have 'remote' field, so commenting out
+    // if (filters.remote !== undefined) {
+    //   conditions.push({
+    //     key: 'remote',
+    //     match: {
+    //       value: filters.remote
+    //     }
+    //   });
+    // }
 
     // Return filter structure for Qdrant
     return conditions.length > 0 ? { must: conditions } : undefined;

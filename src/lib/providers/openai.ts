@@ -58,12 +58,12 @@ const openaiChatModels: Record<string, string>[] = [
 
 const openaiEmbeddingModels: Record<string, string>[] = [
   {
-    displayName: 'Text Embedding 3 Small',
-    key: 'text-embedding-3-small',
-  },
-  {
     displayName: 'Text Embedding 3 Large',
     key: 'text-embedding-3-large',
+  },
+  {
+    displayName: 'Text Embedding 3 Small',
+    key: 'text-embedding-3-small',
   },
 ];
 

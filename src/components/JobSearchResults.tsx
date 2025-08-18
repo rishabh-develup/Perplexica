@@ -5,14 +5,14 @@ import { Bookmark, ExternalLink, MapPin, Building, Calendar, DollarSign, Briefca
 
 interface JobResult {
   id: string;
-  title: string;
-  company: string;
-  location: string;
+  title: string; // We'll map from job_id or create a title
+  company: string; // We'll need to handle this since it's not in the schema
+  location: string; // We'll map from work_location
   score: number;
-  salary?: { min: number; max: number };
-  jobType: string;
-  remote: boolean;
-  postedAt: string;
+  salary?: { min: number; max: number }; // We'll map from min_salary/max_salary
+  jobType: string; // We'll map from job_type
+  remote: boolean; // We'll need to determine this from work_location
+  postedAt: string; // We'll map from start_date
 }
 
 interface JobSearchResultsProps {

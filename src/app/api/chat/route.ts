@@ -262,6 +262,26 @@ export const POST = async (req: Request) => {
       );
     }
 
+    // Force correct embedding for job search focus modes (3072-d)
+    const jobFocusModes = new Set([
+      'generalJobSearch',
+      'skillBasedSearch',
+      'locationBasedSearch',
+      'companySearch',
+      'recentJobs',
+    ]);
+    if (jobFocusModes.has(body.focusMode)) {
+      try {
+        const openaiProvider = embeddingModelProviders['openai'];
+        const largeEmb = openaiProvider?.['text-embedding-3-large']?.model;
+        if (largeEmb) {
+          embedding = largeEmb;
+        }
+      } catch (_) {
+        // silently ignore and keep user-selected embedding
+      }
+    }
+
     const humanMessageId =
       message.messageId ?? crypto.randomBytes(7).toString('hex');
     const aiMessageId = crypto.randomBytes(7).toString('hex');
