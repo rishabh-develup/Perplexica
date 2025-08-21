@@ -20,6 +20,16 @@ export const searchHandlers: Record<string, MetaSearchAgent> = {
     searchWeb: true,
     summarizer: false,
   }),
+  jobVectorSearch: new MetaSearchAgent({
+    activeEngines: [],
+    queryGeneratorPrompt: prompts.jobSearchRetrieverPrompt,
+    responsePrompt: prompts.jobSearchResponsePrompt,
+    rerank: false,
+    rerankThreshold: 0.3,
+    searchWeb: false,
+    summarizer: false,
+    useVectorSearch: true,
+  }),
   writingAssistant: new MetaSearchAgent({
     activeEngines: [],
     queryGeneratorPrompt: '',

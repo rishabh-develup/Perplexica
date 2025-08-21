@@ -24,6 +24,7 @@ import computeSimilarity from '../utils/computeSimilarity';
 import formatChatHistoryAsString from '../utils/formatHistory';
 import eventEmitter from 'events';
 import { StreamEvent } from '@langchain/core/tracers/log_stream';
+import { QdrantJobRetriever } from '../utils/qdrantJobRetriever';
 
 export interface MetaSearchAgentType {
   searchAndAnswer: (
@@ -45,6 +46,7 @@ interface Config {
   queryGeneratorPrompt: string;
   responsePrompt: string;
   activeEngines: string[];
+  useVectorSearch?: boolean;
 }
 
 type BasicChainInput = {
@@ -55,9 +57,22 @@ type BasicChainInput = {
 class MetaSearchAgent implements MetaSearchAgentType {
   private config: Config;
   private strParser = new StringOutputParser();
+  private jobRetriever?: QdrantJobRetriever;
 
   constructor(config: Config) {
     this.config = config;
+  }
+
+  private async getJobRetriever(): Promise<QdrantJobRetriever | undefined> {
+    if (this.config.useVectorSearch && !this.jobRetriever) {
+      try {
+        this.jobRetriever = new QdrantJobRetriever();
+      } catch (error) {
+        console.error('Failed to initialize QdrantJobRetriever:', error);
+        return undefined;
+      }
+    }
+    return this.jobRetriever;
   }
 
   private async createSearchRetrieverChain(llm: BaseChatModel) {
@@ -205,6 +220,25 @@ class MetaSearchAgent implements MetaSearchAgentType {
         } else {
           question = question.replace(/<think>.*?<\/think>/g, '');
 
+          // Check if this is a vector search mode
+          if (this.config.useVectorSearch) {
+            const jobRetriever = await this.getJobRetriever();
+            if (jobRetriever) {
+              console.log('Using vector search for query:', question);
+              
+              // Extract filters from the query
+              const filters = await jobRetriever.extractJobFilters(question);
+              
+              // Use the job retriever to get job listings from Qdrant
+              const jobDocuments = await jobRetriever.searchJobs(question, filters, 15);
+              
+              if (jobDocuments.length > 0) {
+                return { query: question, docs: jobDocuments };
+              }
+            }
+          }
+
+          // Fallback to regular search
           const res = await searchSearxng(question, {
             language: 'en',
             engines: this.config.activeEngines,
@@ -430,6 +464,7 @@ class MetaSearchAgent implements MetaSearchAgentType {
       )
       .join('\n');
   }
+
 
   private async handleStream(
     stream: AsyncGenerator<StreamEvent, any, any>,

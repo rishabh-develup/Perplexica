@@ -5,6 +5,7 @@ import {
   Pencil,
   ScanEye,
   SwatchBook,
+  Briefcase,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import {
@@ -28,6 +29,12 @@ const focusModes = [
     title: 'Academic',
     description: 'Search in published academic papers',
     icon: <SwatchBook size={20} />,
+  },
+  {
+    key: 'jobVectorSearch',
+    title: 'Job Search',
+    description: 'Search for jobs using vector database',
+    icon: <Briefcase size={20} />,
   },
   {
     key: 'writingAssistant',
